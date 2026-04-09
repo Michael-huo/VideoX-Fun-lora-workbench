@@ -1,5 +1,4 @@
 import torch
-import torch.cuda.amp as amp
 
 from .fuser import (get_sequence_parallel_rank,
                     get_sequence_parallel_world_size, get_sp_group,
@@ -19,7 +18,7 @@ def pad_freqs(original_tensor, target_len):
     return padded_tensor
 
 
-@amp.autocast(enabled=False)
+@torch.amp.autocast("cuda", enabled=False)
 @torch.compiler.disable()
 def rope_apply(x, grid_sizes, freqs):
     """

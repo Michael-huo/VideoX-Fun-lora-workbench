@@ -1,0 +1,29 @@
+{
+  "dataset_config_json": "/data/hx/ExpHub/config/datasets.json",
+  "dataset_name": "ncd",
+  "sequence_name": "rooster_2020-03-10-10-39-18_1",
+  "dataset_root_override": "/data/hx/ExpHub/datasets/ncd",
+  "split": "train",
+  "output_dir": "datasets/lora_train",
+  "output_width": 832,
+  "output_height": 480,
+  "target_num_frames": 81,
+  "fps": 15,
+  "clips": [
+    {
+      "clip_id": "train_rooster_0001",
+      "start_frame": 0,
+      "caption": "black-and-white first-person walking shot, smooth forward motion with a gentle continuous left turn, stable camera height, consistent building geometry"
+    },
+    {
+      "clip_id": "train_rooster_0002",
+      "start_frame": 320,
+      "caption": "black-and-white first-person walking shot, smooth forward motion, stable camera height, consistent building geometry"
+    },
+    {
+      "clip_id": "train_rooster_0003",
+      "start_frame": 960,
+      "caption": "black-and-white first-person walking shot, smooth forward motion with a gentle continuous left turn, stable camera height, consistent building geometry"
+    }
+  ]
+}

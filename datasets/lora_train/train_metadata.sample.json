@@ -1,0 +1,17 @@
+[
+  {
+    "file_path": "train/train_fwd_0001.mp4",
+    "text": "A person walks forward in a hallway.",
+    "type": "video"
+  },
+  {
+    "file_path": "train/train_lturn_0002.mp4",
+    "text": "A person turns left at an indoor corner.",
+    "type": "video"
+  },
+  {
+    "file_path": "train/train_hold_0003.mp4",
+    "text": "A person pauses briefly and then continues moving.",
+    "type": "video"
+  }
+]
