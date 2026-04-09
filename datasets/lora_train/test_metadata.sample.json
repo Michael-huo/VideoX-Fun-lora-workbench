@@ -1,0 +1,12 @@
+[
+  {
+    "file_path": "test/test_fwd_0001.mp4",
+    "text": "A person walks straight ahead in a room.",
+    "type": "video"
+  },
+  {
+    "file_path": "test/test_lturn_0002.mp4",
+    "text": "A person makes a left turn beside a wall.",
+    "type": "video"
+  }
+]

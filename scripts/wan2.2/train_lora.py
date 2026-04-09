@@ -169,7 +169,7 @@ def log_validation(vae, text_encoder, tokenizer, transformer3d, network, args, c
         if is_deepspeed:
             origin_config = transformer3d.config
             transformer3d.config = accelerator.unwrap_model(transformer3d).config
-        with torch.no_grad(), torch.cuda.amp.autocast(dtype=weight_dtype), torch.cuda.device(device=accelerator.device):
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=weight_dtype), torch.cuda.device(device=accelerator.device):
             logger.info("Running validation... ")
             scheduler = FlowMatchEulerDiscreteScheduler(
                 **filter_kwargs(FlowMatchEulerDiscreteScheduler, OmegaConf.to_container(config['scheduler_kwargs']))
@@ -982,7 +982,7 @@ def main():
             from safetensors.torch import load_file, safe_open
             state_dict = load_file(args.transformer_path)
         else:
-            state_dict = torch.load(args.transformer_path, map_location="cpu")
+            state_dict = torch.load(args.transformer_path, map_location="cpu", weights_only=True)
         state_dict = state_dict["state_dict"] if "state_dict" in state_dict else state_dict
 
         m, u = transformer3d.load_state_dict(state_dict, strict=False)
@@ -995,7 +995,7 @@ def main():
             from safetensors.torch import load_file, safe_open
             state_dict = load_file(args.vae_path)
         else:
-            state_dict = torch.load(args.vae_path, map_location="cpu")
+            state_dict = torch.load(args.vae_path, map_location="cpu", weights_only=True)
         state_dict = state_dict["state_dict"] if "state_dict" in state_dict else state_dict
 
         m, u = vae.load_state_dict(state_dict, strict=False)
@@ -1819,7 +1819,7 @@ def main():
                 # Add noise
                 target = noise - latents
                 
-                target_shape = (vae.latent_channels, num_frames, width, height)
+                target_shape = (vae.config.latent_channels, num_frames, width, height)
                 seq_len = math.ceil(
                     (target_shape[2] * target_shape[3]) /
                     (accelerator.unwrap_model(transformer3d).config.patch_size[1] * accelerator.unwrap_model(transformer3d).config.patch_size[2]) *
@@ -1842,7 +1842,7 @@ def main():
                         timesteps = mask.new_ones(mask_bs, seq_len) * timesteps[:, None,]
 
                 # Predict the noise residual
-                with torch.cuda.amp.autocast(dtype=weight_dtype), torch.cuda.device(device=accelerator.device):
+                with torch.amp.autocast("cuda", dtype=weight_dtype), torch.cuda.device(device=accelerator.device):
                     noise_pred = transformer3d(
                         x=noisy_latents,
                         context=prompt_embeds,

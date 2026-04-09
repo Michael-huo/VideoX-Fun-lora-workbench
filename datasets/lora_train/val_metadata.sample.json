@@ -1,0 +1,12 @@
+[
+  {
+    "file_path": "val/val_fwd_0001.mp4",
+    "text": "A person walks forward across a corridor.",
+    "type": "video"
+  },
+  {
+    "file_path": "val/val_rturn_0002.mp4",
+    "text": "A person turns right near a doorway.",
+    "type": "video"
+  }
+]

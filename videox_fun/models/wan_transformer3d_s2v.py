@@ -7,7 +7,6 @@ from copy import deepcopy
 from typing import Any, Dict
 
 import torch
-import torch.cuda.amp as amp
 import torch.nn as nn
 from diffusers.configuration_utils import register_to_config
 from diffusers.utils import is_torch_version
@@ -52,7 +51,7 @@ def torch_dfs(model: nn.Module, parent_name='root'):
     return modules, module_names
 
 
-@amp.autocast(enabled=False)
+@torch.amp.autocast("cuda", enabled=False)
 @torch.compiler.disable()
 def s2v_rope_apply(x, grid_sizes, freqs, start=None):
     n, c = x.size(2), x.size(3) // 2
@@ -148,7 +147,7 @@ class WanS2VAttentionBlock(WanAttentionBlock):
         norm_x = torch.cat(parts, dim=1)
         # self-attention
         y = self.self_attn(norm_x, seq_lens, grid_sizes, freqs)
-        with amp.autocast(dtype=torch.float32):
+        with torch.amp.autocast("cuda", dtype=torch.float32):
             z = []
             for i in range(2):
                 z.append(y[:, seg_idx[i]:seg_idx[i + 1]] * e[2][:, i:i + 1])
@@ -165,7 +164,7 @@ class WanS2VAttentionBlock(WanAttentionBlock):
                              (1 + e[4][:, i:i + 1]) + e[3][:, i:i + 1])
             norm2_x = torch.cat(parts, dim=1)
             y = self.ffn(norm2_x)
-            with amp.autocast(dtype=torch.float32):
+            with torch.amp.autocast("cuda", dtype=torch.float32):
                 z = []
                 for i in range(2):
                     z.append(y[:, seg_idx[i]:seg_idx[i + 1]] * e[5][:, i:i + 1])
@@ -408,7 +407,7 @@ class Wan2_2Transformer3DModel_S2V(Wan2_2Transformer3DModel):
         if freqs.device != device:
             freqs = freqs.to(device)
         if self.trainable_token_pos_emb:
-            with amp.autocast(dtype=torch.float64):
+            with torch.amp.autocast("cuda", dtype=torch.float64):
                 token_freqs = self.token_freqs.to(torch.float64)
                 token_freqs = token_freqs / token_freqs.norm(
                     dim=-1, keepdim=True)
@@ -731,7 +730,7 @@ class Wan2_2Transformer3DModel_S2V(Wan2_2Transformer3DModel):
         # Time embeddings
         if self.zero_timestep:
             t = torch.cat([t, torch.zeros([1], dtype=t.dtype, device=t.device)])
-        with amp.autocast(dtype=torch.float32):
+        with torch.amp.autocast("cuda", dtype=torch.float32):
             e = self.time_embedding(
                 sinusoidal_embedding_1d(self.freq_dim, t).float())
             e0 = self.time_projection(e).unflatten(1, (6, self.dim))
